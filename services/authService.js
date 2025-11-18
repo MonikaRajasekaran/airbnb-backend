@@ -1,3 +1,4 @@
+// services/authService.js
 const User = require('../models/User');
 const { comparePassword, createSendToken } = require('../utils/authUtils');
 

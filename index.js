@@ -1,23 +1,21 @@
-require('dotenv').config();
-const express = require('express');
-const dotenv = require('dotenv');
-const cookieParser = require('cookie-parser');
-const connectDB = require('./config/db');
-const cors = require('cors');
-
-// Load env vars
-dotenv.config({ path: './config/config.env' });
+import 'dotenv/config';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import connectDB from './config/db.js';
+import cors from 'cors';
 
 // Connect to database
 connectDB();
 
 // Route files
-const auth = require('./routes/authRoutes');
-const properties = require('./routes/propertyRoutes');
-const bookings = require('./routes/bookingRoutes');
-const reviews = require('./routes/reviewRoutes');
-// Import routes
-const users = require('./routes/userRoutes');
+import auth from './routes/authRoutes.js';
+import properties from './routes/propertyRoutes.js';
+import bookings from './routes/bookingRoutes.js';
+import reviews from './routes/reviewRoutes.js';
+import task from './routes/taskRoutes.js';
+import employee from './routes/employeeRoutes.js';
+import branch from './routes/branchRoutes.js';
+import users from './routes/userRoutes.js';
 
 const app = express();
 
@@ -32,12 +30,24 @@ app.use(express.json());
 // Cookie parser
 app.use(cookieParser());
 
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error('ERROR:', err);
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || 'Server error'
+  });
+});
+
 // Mount routers
 app.use('/api/v1/auth', auth);
 app.use('/api/v1/properties', properties);
 app.use('/api/v1/bookings', bookings);
 app.use('/api/v1/reviews', reviews);
 app.use('/api/v1/users', users);
+app.use('/api/v1/task',task);
+app.use('/api/v1/employee',employee);
+app.use('/api/v1/branch',branch);
 
 const PORT = process.env.PORT || 5000;
 
