@@ -9,13 +9,8 @@ connectDB();
 
 // Route files
 import auth from './routes/authRoutes.js';
-import properties from './routes/propertyRoutes.js';
-import bookings from './routes/bookingRoutes.js';
-import reviews from './routes/reviewRoutes.js';
-import task from './routes/taskRoutes.js';
-import employee from './routes/employeeRoutes.js';
-import branch from './routes/branchRoutes.js';
 import users from './routes/userRoutes.js';
+import categories from './routes/categoryRoutes.js';
 
 const app = express();
 
@@ -41,13 +36,8 @@ app.use((err, req, res, next) => {
 
 // Mount routers
 app.use('/api/v1/auth', auth);
-app.use('/api/v1/properties', properties);
-app.use('/api/v1/bookings', bookings);
-app.use('/api/v1/reviews', reviews);
 app.use('/api/v1/users', users);
-app.use('/api/v1/task',task);
-app.use('/api/v1/employee',employee);
-app.use('/api/v1/branch',branch);
+app.use('/api/v1/categories', categories);
 
 const PORT = process.env.PORT || 5000;
 

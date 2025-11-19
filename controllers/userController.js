@@ -1,7 +1,7 @@
-const userService = require('../services/userService');
-const ErrorResponse = require('../utils/errorResponse');
+import userService from '../services/userService.js';
+import ErrorResponse from '../utils/errorResponse.js';
 
-module.exports = {
+const userController = {
   getAllUsers: async (req, res, next) => {
     try {
       const users = await userService.getAllUsers();
@@ -72,3 +72,5 @@ module.exports = {
     }
   }
 };
+
+export default userController;

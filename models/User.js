@@ -1,7 +1,7 @@
 // models/User.js
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
-const shortid = require("shortid");
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import shortid from "shortid";
 
 const userSchema = new mongoose.Schema({
     userId:{
@@ -49,4 +49,4 @@ userSchema.pre('save', async function(next) {
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-module.exports = mongoose.model('User', userSchema);
+export default mongoose.model('User', userSchema);

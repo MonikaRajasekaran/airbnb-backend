@@ -1,11 +1,8 @@
 // controllers/authController.js
-const User = require('../models/User');
-const { comparePassword, createSendToken } = require('../utils/authUtils');
+import User from '../models/User.js';
+import { comparePassword, createSendToken } from '../utils/authUtils.js';
 
-// @desc    Register user
-// @route   POST /api/auth/register
-// @access  Public
-exports.register = async (req, res, next) => {
+export const register = async (req, res, next) => {
   try {
     const { name, email, password, role } = req.body;
 
@@ -30,11 +27,10 @@ exports.register = async (req, res, next) => {
 // @desc    Login user
 // @route   POST /api/auth/login
 // @access  Public
-exports.login = async (req, res, next) => {
+export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    // Validate email & password
     if (!email || !password) {
       return res.status(400).json({ 
         success: false,
@@ -42,7 +38,6 @@ exports.login = async (req, res, next) => {
       });
     }
 
-    // Check for user
     const user = await User.findOne({ email }).select('+password');
 
     if (!user) {
@@ -52,7 +47,6 @@ exports.login = async (req, res, next) => {
       });
     }
 
-    // Check if password matches
     const isMatch = await comparePassword(password, user.password);
 
     if (!isMatch) {
@@ -62,32 +56,36 @@ exports.login = async (req, res, next) => {
       });
     }
 
-    createSendToken(user, 200, res);
+    // ✅ Convert to plain object before sending
+    const userWithoutPassword = user.toObject();
+    delete userWithoutPassword.password;
+
+    createSendToken(userWithoutPassword, 200, res);
+
   } catch (err) {
     next(err);
   }
 };
-
 // @desc    Get current logged in user
 // @route   GET /api/auth/me
 // @access  Private
-exports.getMe = async (req, res, next) => {
-  try {
-    const user = await User.findById(req.user.id);
+// exports.getMe = async (req, res, next) => {
+//   try {
+//     const user = await User.findById(req.user.id);
     
-    res.status(200).json({
-      success: true,
-      data: user
-    });
-  } catch (err) {
-    next(err);
-  }
-};
+//     res.status(200).json({
+//       success: true,
+//       data: user
+//     });
+//   } catch (err) {
+//     next(err);
+//   }
+// };
 
 // @desc    Log user out / clear cookie
 // @route   GET /api/auth/logout
 // @access  Private
-exports.logout = async (req, res, next) => {
+export const logout = async (req, res, next) => {
   try {
     res.cookie('jwt', 'none', {
       expires: new Date(Date.now() + 10 * 1000),

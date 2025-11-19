@@ -1,61 +1,58 @@
 // middlewares/authMiddlewares.js
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 
-// Protect routes - verify JWT token
-exports.protect = async (req, res, next) => {
-  let token;
-  
-  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-    token = req.headers.authorization.split(' ')[1];
-  } else if (req.cookies.jwt) {
-    token = req.cookies.jwt;
-  }
+// Single function that handles both auth and optional role check
+export const authenticate = (roles = []) => {
+  return async (req, res, next) => {
+    try {
+      // Token extraction
+      let token;
+      if (req.headers.authorization?.startsWith('Bearer')) {
+        token = req.headers.authorization.split(' ')[1];
+      } else if (req.cookies.jwt) {
+        token = req.cookies.jwt;
+      }
 
-  if (!token) {
-    return res.status(401).json({
-      status: 'fail',
-      message: 'You are not logged in! Please log in to get access.'
-    });
-  }
+      if (!token) {
+        return res.status(401).json({
+          status: 'fail',
+          message: 'Access denied. No token provided.'
+        });
+      }
 
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const currentUser = await User.findById(decoded.id);
-    
-    if (!currentUser) {
+      // Verify token and get user
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const user = await User.findById(decoded.id);
+      
+      if (!user) {
+        return res.status(401).json({
+          status: 'fail',
+          message: 'User not found.'
+        });
+      }
+
+      req.user = user;
+
+      // Check roles if specified
+      if (roles.length > 0) {
+        const userRoles = Array.isArray(user.role) ? user.role : [user.role];
+        const hasRole = roles.some(role => userRoles.includes(role));
+        
+        if (!hasRole) {
+          return res.status(403).json({
+            status: 'fail',
+            message: 'Insufficient permissions.'
+          });
+        }
+      }
+
+      next();
+    } catch (error) {
       return res.status(401).json({
         status: 'fail',
-        message: 'The user belonging to this token no longer exists.'
+        message: 'Invalid token.'
       });
     }
-
-    req.user = currentUser;
-    next();
-  } catch (err) {
-    return res.status(401).json({
-      status: 'fail',
-      message: 'Invalid token. Please log in again.'
-    });
-  }
-};
-
-// Authorize based on user role
-exports.authorize = (...roles) => {
-  return (req, res, next) => {
-    // Normalize user roles to always be an array
-    const userRoles = Array.isArray(req.user.role) ? req.user.role : [req.user.role];
-
-    // Check if at least one required role matches the user's roles
-    const hasAccess = roles.some(role => userRoles.includes(role));
-
-    if (!hasAccess) {
-      return res.status(403).json({
-        status: 'fail',
-        message: `User role ${userRoles} is not authorized to access this route`
-      });
-    }
-
-    next();
   };
 };
